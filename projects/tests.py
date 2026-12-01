@@ -82,6 +82,26 @@ class ClienteObraApiTests(APITestCase):
         self.assertIn("alocacoes_funcionarios", body)
         self.assertIn("equipamentos_derivados", body)
 
+    def test_filtro_ativa_separa_obras_em_curso_das_terminadas(self):
+        cliente = Cliente.objects.create(nome="Acme")
+        for nome, estado in [
+            ("Planeada", "planeada"),
+            ("Em curso", "em_curso"),
+            ("Concluída", "concluida"),
+            ("Cancelada", "cancelada"),
+        ]:
+            Obra.objects.create(
+                cliente=cliente, nome=nome, data_inicio=date.today(), estado=estado
+            )
+
+        ativas = self.client.get("/api/obras/?ativa=true").json()["results"]
+        inativas = self.client.get("/api/obras/?ativa=false").json()["results"]
+        todas = self.client.get("/api/obras/").json()["results"]
+
+        self.assertEqual(sorted(o["nome"] for o in ativas), ["Em curso", "Planeada"])
+        self.assertEqual(sorted(o["nome"] for o in inativas), ["Cancelada", "Concluída"])
+        self.assertEqual(len(todas), 4)
+
 
 class AlocacaoTests(APITestCase):
     def setUp(self):

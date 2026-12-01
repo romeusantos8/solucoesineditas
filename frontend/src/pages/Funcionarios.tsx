@@ -1,6 +1,8 @@
 // Lista e criação de funcionários.
 
+import { useState } from "react";
 import { Link } from "react-router-dom";
+import BotaoMostrarInativos from "../components/BotaoMostrarInativos";
 import CrudPage from "../components/CrudPage";
 import type { Coluna } from "../components/DataTable";
 import type { Campo } from "../components/CrudForm";
@@ -32,13 +34,24 @@ const colunas: Coluna<Funcionario>[] = [
 ];
 
 export default function Funcionarios() {
+  // Por defeito só os ativos; o botão "Ver inativos" alterna.
+  const [mostrandoInativos, setMostrandoInativos] = useState(false);
+
   return (
     <CrudPage<Funcionario>
       titulo="Funcionários"
       recurso="/funcionarios/"
+      query={`?ativo=${!mostrandoInativos}`}
       tituloForm="Novo funcionário"
       campos={campos}
       colunas={colunas}
+      vazio={mostrandoInativos ? "Não há funcionários inativos." : "Não há funcionários ativos."}
+      acoesExtra={
+        <BotaoMostrarInativos
+          mostrandoInativos={mostrandoInativos}
+          onAlternar={() => setMostrandoInativos((v) => !v)}
+        />
+      }
       dica={<>Clica no <strong>nome</strong> de um funcionário para ver despesas e a ficha médica.</>}
       avisoApagar="Não foi possível apagar (pode ter despesas ou alocações associadas)."
     />

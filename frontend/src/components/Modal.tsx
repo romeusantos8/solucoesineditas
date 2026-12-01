@@ -40,7 +40,7 @@ export default function Modal({ aberto, titulo, onFechar, children }: ModalProps
             ✕
           </button>
         </div>
-        {children}
+        <div className="modal-corpo">{children}</div>
       </div>
     </div>
   );

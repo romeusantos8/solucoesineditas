@@ -23,6 +23,10 @@ interface CrudPageProps<T extends { id: number }> {
   vazio?: string;
   // Dica opcional mostrada acima da tabela (ex.: "clica no nome para detalhes").
   dica?: ReactNode;
+  // Querystring opcional para filtrar a lista (ex.: "?ativo=true").
+  query?: string;
+  // Botões extra no cabeçalho, ao lado do "+ Novo" (ex.: alternar ativos/inativos).
+  acoesExtra?: ReactNode;
 }
 
 export default function CrudPage<T extends { id: number }>({
@@ -35,8 +39,10 @@ export default function CrudPage<T extends { id: number }>({
   avisoApagar = "Não foi possível apagar (pode ter registos associados).",
   vazio,
   dica,
+  query,
+  acoesExtra,
 }: CrudPageProps<T>) {
-  const { itens, aCarregar, erro, criar, editar, apagar } = useCrud<T>(recurso);
+  const { itens, aCarregar, erro, criar, editar, apagar } = useCrud<T>(recurso, query);
 
   async function confirmarApagar(item: T) {
     if (!confirm("Apagar este registo?")) return;
@@ -51,12 +57,15 @@ export default function CrudPage<T extends { id: number }>({
     <section>
       <div className="acoes-header">
         <h1>{titulo}</h1>
-        <ModalForm
-          textoBotao={textoBotao ?? `+ ${tituloForm}`}
-          titulo={tituloForm}
-          campos={campos}
-          onCriar={criar}
-        />
+        <div className="acoes-botoes">
+          {acoesExtra}
+          <ModalForm
+            textoBotao={textoBotao ?? `+ ${tituloForm}`}
+            titulo={tituloForm}
+            campos={campos}
+            onCriar={criar}
+          />
+        </div>
       </div>
       {erro && <div className="alert-erro">{erro}</div>}
       {dica && <Dica>{dica}</Dica>}

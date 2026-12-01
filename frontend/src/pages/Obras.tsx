@@ -1,11 +1,13 @@
 // Lista e criação de obras. O formulário tem um select de cliente (carregado da
 // API) e o estado. Cada obra liga ao seu detalhe (alocações).
 
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useCrud } from "../api/useCrud";
 import { useOpcoes } from "../api/useOpcoes";
 import { type Campo } from "../components/CrudForm";
 import BotaoEditar from "../components/BotaoEditar";
+import BotaoMostrarInativos from "../components/BotaoMostrarInativos";
 import DataTable, { type Coluna } from "../components/DataTable";
 import Dica from "../components/Dica";
 import ModalForm from "../components/ModalForm";
@@ -34,7 +36,12 @@ const colunas: Coluna<Obra>[] = [
 ];
 
 export default function Obras() {
-  const { itens, aCarregar, erro, criar, editar, apagar } = useCrud<Obra>("/obras/");
+  // Por defeito só as obras ativas (planeadas/em curso); "Ver inativos" alterna.
+  const [mostrandoInativos, setMostrandoInativos] = useState(false);
+  const { itens, aCarregar, erro, criar, editar, apagar } = useCrud<Obra>(
+    "/obras/",
+    `?ativa=${!mostrandoInativos}`,
+  );
   const clientes = useOpcoes<Cliente>("/clientes/", (c) => c.nome);
 
   const campos: Campo[] = [
@@ -58,7 +65,13 @@ export default function Obras() {
     <section>
       <div className="acoes-header">
         <h1>Obras</h1>
-        <ModalForm textoBotao="+ Nova obra" titulo="Nova obra" campos={campos} onCriar={criar} />
+        <div className="acoes-botoes">
+          <BotaoMostrarInativos
+            mostrandoInativos={mostrandoInativos}
+            onAlternar={() => setMostrandoInativos((v) => !v)}
+          />
+          <ModalForm textoBotao="+ Nova obra" titulo="Nova obra" campos={campos} onCriar={criar} />
+        </div>
       </div>
       {erro && <div className="alert-erro">{erro}</div>}
       <Dica>

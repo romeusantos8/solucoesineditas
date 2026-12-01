@@ -21,6 +21,10 @@ class ClienteViewSet(AuditoriaViewSetMixin, viewsets.ModelViewSet):
     filterset_fields = ["ativo"]
 
 
+# Obras "inativas" = já terminadas (concluídas ou canceladas). As restantes são ativas.
+ESTADOS_INATIVOS = ("concluida", "cancelada")
+
+
 class ObraViewSet(AuditoriaViewSetMixin, viewsets.ModelViewSet):
     # prefetch: alocações + funcionários + equipamentos de cada funcionário
     # (para os equipamentos derivados serem calculados sem N+1 queries).
@@ -33,6 +37,16 @@ class ObraViewSet(AuditoriaViewSetMixin, viewsets.ModelViewSet):
     )
     serializer_class = ObraSerializer
     filterset_fields = ["cliente", "estado"]
+
+    def get_queryset(self):
+        # ?ativa=true (planeadas/em curso) ou ?ativa=false (concluídas/canceladas).
+        qs = super().get_queryset()
+        ativa = self.request.query_params.get("ativa")
+        if ativa == "true":
+            return qs.exclude(estado__in=ESTADOS_INATIVOS)
+        if ativa == "false":
+            return qs.filter(estado__in=ESTADOS_INATIVOS)
+        return qs
 
 
 class AlocacaoFuncionarioViewSet(AuditoriaViewSetMixin, viewsets.ModelViewSet):
